@@ -1,6 +1,6 @@
 {
     "name": "@toxxxu/openloops-otel",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "OpenTelemetry traces and metrics for openloops agent runs",
     "keywords": [
         "openloops",

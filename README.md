@@ -11,6 +11,10 @@ invoke_agent support               4.2 s   $0.0031
 └─ chat claude-haiku-5-5           1.1 s   2,010 input tokens, 154 output tokens
 ```
 
+![A trace of one agent run in Jaeger](https://raw.githubusercontent.com/Toxxxu/openloops-otel/main/docs/trace.png)
+
+A real run in [Jaeger](https://www.jaegertracing.io), with a Gemini model and one tool.
+
 ## Why
 
 openloops already records the duration, status, token usage and cost of every model call in MongoDB. This package makes that data available in the monitoring tools a team already uses, next to the HTTP requests and database queries of the same application.
@@ -53,10 +57,13 @@ Then call `telemetry.run(agent, params)` where you would call `agent.run(params)
 ```ts
 // support.ts
 import { createTelemetry } from '@toxxxu/openloops-otel'
-import { Actor } from 'nanosaas/common'
+import { Actor, configure } from 'nanosaas/common'
 import { Agent } from 'openloops/core'
 import { AgiLoop } from 'openloops/loops'
 import { Tool, type BaseParams } from 'openloops/tools'
+
+// Once per process. openloops then reads its settings from the OPENLOOPS_ variables.
+configure({ appName: 'openloops' })
 
 const telemetry = createTelemetry({ agentName: 'support' })
 
@@ -95,7 +102,7 @@ OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318 \
 node --import ./dist/instrumentation.js ./dist/server.js
 ```
 
-openloops needs its own settings too, such as the MongoDB connection and the API key of the model provider. See its [configuration guide](https://github.com/jbarcosdev/openloops/blob/main/docs/configuration.md).
+openloops needs its own settings too, such as `OPENLOOPS_DB_URI` for the MongoDB connection and the API key of the model provider. The `userId` must belong to a user that exists in that database. See its [configuration guide](https://github.com/jbarcosdev/openloops/blob/main/docs/configuration.md).
 
 ## API
 
