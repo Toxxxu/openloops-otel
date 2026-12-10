@@ -112,8 +112,17 @@ export function createTelemetry(options: TelemetryOptions): Telemetry {
             try {
                 result = await context.with(spanContext, () => agent.run(params))
             } catch (error) {
+                const endTime = Date.now()
+
                 markFailed(span, UNKNOWN_ERROR, error instanceof Error ? error.message : undefined)
-                span.end()
+                attempt(() => {
+                    getMetrics().recordRun({
+                        agentName,
+                        durationMs: endTime - startTime,
+                        errorType: UNKNOWN_ERROR,
+                    })
+                })
+                span.end(endTime)
                 throw error
             }
 

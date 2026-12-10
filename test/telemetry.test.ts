@@ -371,5 +371,8 @@ describe('createTelemetry', () => {
             code: SpanStatusCode.ERROR,
             message: 'unexpected',
         })
+        expect(await otel.points('gen_ai.invoke_agent.duration')).toMatchObject([
+            { attributes: { 'error.type': '_OTHER' }, value: { count: 1 } },
+        ])
     })
 })
